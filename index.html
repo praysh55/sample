@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URBAN HAVOC | Disrupting the Standard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Space+Grotesk:wght@300;400;500;700&display=swap');
+
+        :root {
+            --accent: #ff3e00;
+            --bg-dark: #070707;
+            --text-main: #f5f5f5;
+            --transition-primary: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor */
+        }
+
+        .heading-font {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Simplified Custom Cursor - Dot Only */
+        #cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-difference: exclusion;
+            transition: transform 0.15s ease-out;
+        }
+
+        /* Noise Texture Overlay */
+        .noise-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Glitch Effect on Hover */
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+            color: var(--accent);
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        /* Hero Image Ken Burns Effect */
+        .ken-burns {
+            animation: kenburns 20s ease infinite alternate;
+        }
+
+        @keyframes kenburns {
+            0% { transform: scale(1) translate(0,0); }
+            100% { transform: scale(1.1) translate(-2%, -2%); }
+        }
+
+        /* Header Animations */
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .nav-link span {
+            display: inline-block;
+            transition: transform 0.3s var(--transition-primary);
+        }
+
+        .nav-link:hover span {
+            transform: translateY(-110%);
+        }
+
+        .nav-link::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 110%;
+            left: 0;
+            color: var(--accent);
+            transition: transform 0.3s var(--transition-primary);
+        }
+
+        .nav-link:hover::after {
+            transform: translateY(-110%);
+        }
+
+        /* Kinetic Typography Section */
+        .kinetic-text {
+            font-size: 8vw;
+            line-height: 0.9;
+            font-weight: 900;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+            transition: var(--transition-primary);
+        }
+
+        .kinetic-text:hover {
+            color: white;
+            -webkit-text-stroke: 1px white;
+            padding-left: 2rem;
+        }
+
+        /* Scroll Reveal Refined */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: opacity 1.2s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Product Image Hover Blur */
+        .product-image-container img {
+            transition: filter 0.5s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .product-card:hover .product-image-container img {
+            filter: grayscale(0) contrast(1.1);
+            transform: scale(1.08);
+        }
+
+        /* Cart Sidebar Modern Glass */
+        #cart-sidebar {
+            position: fixed;
+            right: -100%;
+            top: 0;
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            transition: right 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+            border-left: 1px solid rgba(255,255,255,0.05);
+        }
+
+        #cart-sidebar.open {
+            right: 0;
+        }
+
+        /* Marquee Speed */
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 30s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise-bg"></div>
+    <div id="cursor-dot" class="hidden md:block"></div>
+
+    <!-- Mini Cart Sidebar -->
+    <div id="cart-sidebar" class="flex flex-col p-10">
+        <div class="flex justify-between items-center mb-16">
+            <h2 class="heading-font text-2xl tracking-tighter">Cart<span class="text-[var(--accent)]">.</span></h2>
+            <button id="close-cart" class="text-4xl hover:rotate-90 transition-transform duration-300">&times;</button>
+        </div>
+        <div id="cart-items" class="flex-grow overflow-y-auto space-y-8 scrollbar-hide">
+            <p class="text-zinc-600 text-xs uppercase tracking-widest">Archive is currently empty.</p>
+        </div>
+        <div class="border-t border-zinc-800 pt-8 mt-4">
+            <div class="flex justify-between mb-6 heading-font text-sm">
+                <span>Subtotal</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button class="w-full bg-white text-black py-5 font-bold uppercase tracking-widest text-xs hover:bg-[var(--accent)] hover:text-white transition-all duration-500">Initialize Checkout</button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 mix-blend-difference px-8 py-8 flex justify-between items-center">
+        <div class="flex space-x-12 hidden lg:flex">
+            <a href="#shop" class="nav-link text-[10px] uppercase tracking-[0.4em] font-bold" data-text="Shop"><span>Shop</span></a>
+            <a href="#" class="nav-link text-[10px] uppercase tracking-[0.4em] font-bold" data-text="Archive"><span>Archive</span></a>
+        </div>
+        
+        <a href="#" class="heading-font text-2xl font-bold tracking-tighter glitch-hover">
+            Urban<span class="text-[var(--accent)]">Havoc</span>
+        </a>
+
+        <div class="flex space-x-8 items-center">
+            <button id="open-cart" class="relative group">
+                <span class="text-[10px] uppercase tracking-[0.4em] font-bold group-hover:text-[var(--accent)] transition-colors">Cart</span>
+                <span id="cart-count" class="ml-2 border border-zinc-500 text-[9px] px-2 py-0.5 rounded-full group-hover:border-[var(--accent)] transition-colors">0</span>
+            </button>
+            <button class="lg:hidden text-2xl"><i class="fas fa-ellipsis-v"></i></button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex flex-col justify-center items-center overflow-hidden">
+        <div class="absolute inset-0 z-0 bg-black">
+            <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&q=80&w=1800" 
+                 class="w-full h-full object-cover opacity-30 ken-burns grayscale" alt="Hero Image">
+        </div>
+        
+        <div class="z-10 text-center px-4">
+            <div class="overflow-hidden mb-4">
+                <span class="block text-[10px] uppercase tracking-[0.8em] opacity-50 scroll-reveal">Collection 001 // Signal Lost</span>
+            </div>
+            <h1 class="hero-title heading-font font-bold mb-4">
+                HAVOC<br>
+                <span class="text-[var(--accent)]">SYSTEMS</span>
+            </h1>
+            <p class="text-[10px] uppercase tracking-[0.4em] opacity-40 mt-8 scroll-reveal delay-300">New York / London / Tokyo</p>
+        </div>
+
+        <div class="absolute bottom-12 flex flex-col items-center">
+            <div class="w-[1px] h-12 bg-white/20 mb-4 animate-bounce"></div>
+            <span class="text-[9px] uppercase tracking-[0.5em] opacity-30">Explore Archive</span>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee z-20 relative border-y border-white/5 py-4">
+        <div class="marquee-content heading-font font-bold text-[10px] tracking-[0.5em] text-white/40">
+            SYSTEM DISRUPTION ACTIVE — HIGH PERFORMANCE TEXTILES — RECYCLED POLYAMIDE — GARMENT DYED — SHIPPED FROM WAREHOUSE B —&nbsp;
+            SYSTEM DISRUPTION ACTIVE — HIGH PERFORMANCE TEXTILES — RECYCLED POLYAMIDE — GARMENT DYED — SHIPPED FROM WAREHOUSE B —&nbsp;
+        </div>
+    </div>
+
+    <!-- Shop Section -->
+    <section id="shop" class="py-40 px-8 lg:px-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-32 items-end">
+            <div class="lg:col-span-8 scroll-reveal">
+                <h2 class="heading-font text-5xl md:text-8xl font-bold leading-none mb-6">Latest<br>Releases<span class="text-[var(--accent)]">_</span></h2>
+            </div>
+            <div class="lg:col-span-4 lg:text-right scroll-reveal delay-200">
+                <p class="text-zinc-500 text-xs uppercase tracking-widest leading-relaxed mb-8 max-w-xs lg:ml-auto">
+                    A study in structural integrity and street utility. Engineered for movement.
+                </p>
+                <div class="flex lg:justify-end gap-6 text-[10px] font-bold uppercase tracking-widest">
+                    <button class="text-[var(--accent)]">All</button>
+                    <button class="text-zinc-600 hover:text-white transition-colors">Apparel</button>
+                    <button class="text-zinc-600 hover:text-white transition-colors">Gear</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-24" id="product-grid">
+            <!-- Products injected by JS -->
+        </div>
+    </section>
+
+    <!-- Kinetic Typography Section -->
+    <section class="py-20 border-y border-white/5">
+        <div class="scroll-reveal">
+            <div class="kinetic-text heading-font">DISRUPT</div>
+            <div class="kinetic-text heading-font text-right">THE STANDARD</div>
+            <div class="kinetic-text heading-font">URBAN HAVOC</div>
+        </div>
+    </section>
+
+    <!-- Editorial Lookbook -->
+    <section class="py-40 px-8">
+        <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2 relative h-[70vh] overflow-hidden group scroll-reveal">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1200" 
+                     class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000" alt="Model">
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span class="heading-font text-xs tracking-[1em] border border-white p-6">View Editorial</span>
+                </div>
+            </div>
+            <div class="h-[70vh] grid grid-rows-2 gap-4">
+                <div class="bg-zinc-900 overflow-hidden scroll-reveal delay-200">
+                    <img src="https://images.unsplash.com/photo-1554568218-0f1715e72254?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover grayscale opacity-50 hover:opacity-100 transition-opacity">
+                </div>
+                <div class="bg-[var(--accent)] p-10 flex flex-col justify-between scroll-reveal delay-400">
+                    <h4 class="heading-font text-black font-bold text-3xl">Quality<br>Over<br>Quantity</h4>
+                    <p class="text-black text-[10px] font-bold uppercase tracking-widest">Archive 01.A</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black pt-32 pb-12 px-8 lg:px-24">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-16 mb-32">
+            <div class="md:col-span-6">
+                <h3 class="heading-font text-4xl font-bold mb-10">Havoc<br>Global<span class="text-[var(--accent)]">.</span></h3>
+                <div class="flex gap-8 text-[10px] font-bold uppercase tracking-[0.3em]">
+                    <a href="#" class="hover:text-[var(--accent)] transition-colors">Instagram</a>
+                    <a href="#" class="hover:text-[var(--accent)] transition-colors">Discord</a>
+                    <a href="#" class="hover:text-[var(--accent)] transition-colors">Spotify</a>
+                </div>
+            </div>
+            <div class="md:col-span-3">
+                <p class="text-[10px] text-zinc-600 uppercase tracking-widest mb-6 font-bold">Inquiries</p>
+                <ul class="text-xs space-y-4 uppercase tracking-[0.2em]">
+                    <li><a href="#" class="hover:text-[var(--accent)] transition-colors">Support</a></li>
+                    <li><a href="#" class="hover:text-[var(--accent)] transition-colors">Wholesale</a></li>
+                    <li><a href="#" class="hover:text-[var(--accent)] transition-colors">Terms</a></li>
+                </ul>
+            </div>
+            <div class="md:col-span-3">
+                <p class="text-[10px] text-zinc-600 uppercase tracking-widest mb-6 font-bold">Studio</p>
+                <p class="text-xs uppercase tracking-widest leading-loose text-zinc-400">
+                    Havoc Tower 01<br>
+                    Industrial Sector 9<br>
+                    London, E1 6QL
+                </p>
+            </div>
+        </div>
+        <div class="flex flex-col md:flex-row justify-between items-center text-[9px] text-zinc-700 uppercase tracking-[0.5em] pt-12 border-t border-white/5 font-bold">
+            <p>&copy; 2024 Havoc Worldwide</p>
+            <p>Built for the Disrupted</p>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor Logic - Simplified to just the dot
+        const dot = document.getElementById('cursor-dot');
+        
+        document.addEventListener('mousemove', (e) => {
+            // Instant dot position
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+        });
+
+        // Hover effect for cursor dot
+        document.querySelectorAll('a, button, .product-card, .kinetic-text').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                dot.style.transform = 'scale(4)';
+                dot.style.backgroundColor = 'white';
+            });
+            el.addEventListener('mouseleave', () => {
+                dot.style.transform = 'scale(1)';
+                dot.style.backgroundColor = 'var(--accent)';
+            });
+        });
+
+        // Product Data
+        const products = [
+            { id: 1, name: "Havoc Heavy Tee", price: 85, category: "Apparel", img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=800" },
+            { id: 2, name: "Vandal Denim V1", price: 210, category: "Bottoms", img: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&q=80&w=800" },
+            { id: 3, name: "Apex Shell 01", price: 450, category: "Outerwear", img: "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&q=80&w=800" },
+            { id: 4, name: "Signal Beanie", price: 55, category: "Gear", img: "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&q=80&w=800" }
+        ];
+
+        // Initialize Products
+        const productGrid = document.getElementById('product-grid');
+        function renderProducts() {
+            productGrid.innerHTML = products.map(p => `
+                <div class="product-card scroll-reveal">
+                    <div class="product-image-container aspect-[3/4] mb-8 relative group">
+                        <img src="${p.img}" class="w-full h-full object-cover grayscale" alt="${p.name}">
+                        <button onclick="addToCart(${p.id})" class="absolute inset-0 bg-white text-black opacity-0 group-hover:opacity-100 transition-opacity font-bold uppercase text-[10px] tracking-[0.3em]">
+                            Capture Item
+                        </button>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[9px] uppercase text-zinc-600 tracking-widest font-bold mb-1 block">${p.category}</span>
+                            <h4 class="text-xs font-bold uppercase tracking-widest">${p.name}</h4>
+                        </div>
+                        <span class="text-xs text-zinc-400 font-bold">$${p.price}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cart State
+        let cart = [];
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        const cartCount = document.getElementById('cart-count');
+
+        window.addToCart = (id) => {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCart();
+            openCart();
+        };
+
+        function updateCart() {
+            cartCount.innerText = cart.length;
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-zinc-600 text-xs uppercase tracking-widest">Archive is empty.</p>';
+                cartTotal.innerText = '$0.00';
+                return;
+            }
+
+            cartItemsContainer.innerHTML = cart.map((item, index) => `
+                <div class="flex gap-6 items-center border-b border-white/5 pb-6">
+                    <img src="${item.img}" class="w-16 h-20 object-cover grayscale" alt="${item.name}">
+                    <div class="flex-grow">
+                        <h5 class="text-[10px] font-bold uppercase tracking-widest">${item.name}</h5>
+                        <p class="text-[10px] text-zinc-500 mt-2 font-bold">$${item.price}</p>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-zinc-600 hover:text-white text-xl transition-colors">&times;</button>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            cartTotal.innerText = `$${total.toFixed(2)}`;
+        }
+
+        window.removeFromCart = (index) => {
+            cart.splice(index, 1);
+            updateCart();
+        };
+
+        function openCart() { cartSidebar.classList.add('open'); }
+        function closeCart() { cartSidebar.classList.remove('open'); }
+
+        document.getElementById('open-cart').addEventListener('click', openCart);
+        document.getElementById('close-cart').addEventListener('click', closeCart);
+
+        // Scroll Reveal Intersection Observer
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // Initial setup
+        window.onload = () => {
+            renderProducts();
+            document.querySelectorAll('.scroll-reveal').forEach(el => revealObserver.observe(el));
+        };
+    </script>
+</body>
+</html>
